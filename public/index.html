@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Suprem Teams</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ═══════════════ MAIN MENU ═══════════════ -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg"></div>
+    <div class="menu-center">
+      <div class="logo-wrap">
+        <img src="css/logo.svg" alt="SUPREM" class="logo" onerror="this.style.display='none';document.getElementById('logo-text').style.display='block'">
+        <div id="logo-text" class="logo-text" style="display:none">SUPREM<span>TEAMS</span></div>
+      </div>
+
+      <div class="name-row">
+        <input id="input-name" type="text" maxlength="16" placeholder="Your name..." class="name-input" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="menu-cols">
+        <!-- LEFT: Ability picker -->
+        <div class="menu-col">
+          <div class="col-title">ABILITY</div>
+          <div class="ability-grid" id="ability-grid">
+            <div class="ability-card selected" data-ability="impel">
+              <div class="ab-icon ab-impel"></div>
+              <div class="ab-name">Impel</div>
+              <div class="ab-desc">Dash 5 blocks forward, brief invincibility</div>
+              <div class="ab-cd">10s cooldown</div>
+            </div>
+            <div class="ability-card" data-ability="upsurge">
+              <div class="ab-icon ab-upsurge"></div>
+              <div class="ab-name">Upsurge</div>
+              <div class="ab-desc">Launch straight up with great force</div>
+              <div class="ab-cd">9s cooldown</div>
+            </div>
+            <div class="ability-card" data-ability="wallbreaker">
+              <div class="ab-icon ab-wallbreaker"></div>
+              <div class="ab-name">Wallbreaker</div>
+              <div class="ab-desc">Massive punch, break blocks, 1.4× speed</div>
+              <div class="ab-cd">10s cooldown</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CENTER: Mode / play -->
+        <div class="menu-col center-col">
+          <div class="col-title">MODE</div>
+          <div class="mode-btns" id="mode-btns">
+            <button class="mode-btn" data-mode="ffa">
+              <span class="mode-icon">⚔</span>
+              <span class="mode-name">FREE FOR ALL</span>
+            </button>
+            <button class="mode-btn selected" data-mode="teams2v2">
+              <span class="mode-icon">👥</span>
+              <span class="mode-name">2 v 2 TEAMS</span>
+            </button>
+            <button class="mode-btn" data-mode="teams3v3">
+              <span class="mode-icon">👥</span>
+              <span class="mode-name">3 v 3 TEAMS</span>
+            </button>
+            <button class="mode-btn" data-mode="teams4v4">
+              <span class="mode-icon">👥</span>
+              <span class="mode-name">4 v 4 TEAMS</span>
+            </button>
+          </div>
+          <div class="play-btns">
+            <button id="btn-play" class="btn-play">PLAY</button>
+            <button id="btn-private" class="btn-secondary">PRIVATE MATCH</button>
+          </div>
+          <div id="join-row" class="join-row hidden">
+            <input id="input-room-id" type="text" placeholder="Room code..." class="room-input">
+            <button id="btn-join" class="btn-secondary">JOIN</button>
+          </div>
+        </div>
+
+        <!-- RIGHT: Skin picker -->
+        <div class="menu-col">
+          <div class="col-title">SKIN</div>
+          <div class="skin-grid" id="skin-grid"></div>
+          <div class="col-title" style="margin-top:16px">TEAM (in team modes)</div>
+          <div class="team-btns" id="team-btns">
+            <button class="team-btn selected" data-team="auto" style="background:rgba(255,255,255,0.12)">AUTO</button>
+            <button class="team-btn" data-team="red" style="background:#e84057">RED</button>
+            <button class="team-btn" data-team="blue" style="background:#4488ff">BLUE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-hint">
+        <span>W</span> Jump &nbsp;|&nbsp; <span>A/D</span> Move &nbsp;|&nbsp;
+        <span>SPACE</span> Attack &nbsp;|&nbsp; <span>SHIFT</span> Ability &nbsp;|&nbsp;
+        <span>F</span> Pick up/Drop
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ LOBBY ═══════════════ -->
+  <div id="screen-lobby" class="screen hidden">
+    <div class="lobby-bg"></div>
+    <div class="lobby-content">
+      <div class="lobby-header">
+        <div class="lobby-title">LOBBY</div>
+        <div id="lobby-room-id" class="room-code hidden"></div>
+      </div>
+      <div id="lobby-players" class="lobby-players"></div>
+      <div id="lobby-settings" class="lobby-settings hidden"></div>
+      <div class="lobby-actions">
+        <button id="btn-ready" class="btn-ready">READY</button>
+        <button id="btn-back" class="btn-secondary small">BACK</button>
+        <button id="btn-host-settings" class="btn-secondary small hidden">SETTINGS</button>
+        <button id="btn-start-host" class="btn-play small hidden">START</button>
+      </div>
+      <div class="waiting-text" id="waiting-text">Waiting for players to ready up...</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ GAME ═══════════════ -->
+  <div id="screen-game" class="screen hidden">
+    <canvas id="game-canvas"></canvas>
+
+    <!-- HUD -->
+    <div id="hud">
+      <!-- Team scores / player list top -->
+      <div id="hud-top">
+        <div id="hud-red" class="hud-team left">
+          <div class="team-label" style="color:#e84057">RED</div>
+          <div class="team-lives" id="red-lives"></div>
+        </div>
+        <div id="hud-center">
+          <div id="hud-mode-label"></div>
+          <div id="kill-feed"></div>
+        </div>
+        <div id="hud-blue" class="hud-team right">
+          <div class="team-label" style="color:#4488ff">BLUE</div>
+          <div class="team-lives" id="blue-lives"></div>
+        </div>
+      </div>
+
+      <!-- Bottom: own player status -->
+      <div id="hud-bottom">
+        <div id="hud-lives"></div>
+        <div id="hud-hp-wrap">
+          <div id="hud-hp-bar"><div id="hud-hp-fill"></div></div>
+        </div>
+        <div id="hud-weapon"></div>
+        <div id="hud-ammo"></div>
+        <div id="hud-ability"></div>
+      </div>
+
+      <!-- Scoreboard overlay -->
+      <div id="scoreboard" class="hidden">
+        <div class="scoreboard-inner">
+          <div class="sb-title">SCOREBOARD</div>
+          <table id="sb-table"></table>
+        </div>
+      </div>
+
+      <!-- Ghost banner -->
+      <div id="ghost-banner" class="hidden">YOU ARE A GHOST</div>
+
+      <!-- Respawn countdown -->
+      <div id="respawn-banner" class="hidden"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════ GAME OVER ═══════════════ -->
+  <div id="screen-gameover" class="screen hidden">
+    <div class="gameover-bg"></div>
+    <div class="gameover-content">
+      <div id="gameover-title" class="gameover-title"></div>
+      <div id="gameover-subtitle" class="gameover-subtitle"></div>
+      <table id="gameover-scores" class="results-table"></table>
+      <button id="btn-again" class="btn-play">PLAY AGAIN</button>
+      <button id="btn-menu" class="btn-secondary">MAIN MENU</button>
+    </div>
+  </div>
+
+  <!-- Connecting overlay -->
+  <div id="overlay-connecting" class="overlay hidden">
+    <div class="connecting-box">
+      <div class="spinner"></div>
+      <div>Connecting...</div>
+    </div>
+  </div>
+
+  <!-- Error toast -->
+  <div id="toast" class="toast hidden"></div>
+</div>
+
+<script src="js/constants.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
